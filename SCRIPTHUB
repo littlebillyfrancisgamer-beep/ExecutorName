@@ -1,0 +1,589 @@
+--[[
+    ╔════════════════════════════════════════════════════════════╗
+    ║    ARSENAL TACTICAL HUB + FAST RELOAD & GUN MODS           ║
+    ║                Key: romanlike2                             ║
+    ╚════════════════════════════════════════════════════════════╝
+]]--
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local Camera = workspace.CurrentCamera
+local LocalPlayer = Players.LocalPlayer
+
+-- Clear out duplicate instances if executed multiple times
+if CoreGui:FindFirstChild("ArsenalDeltaFastReload") then
+    CoreGui:FindFirstChild("ArsenalDeltaFastReload"):Destroy()
+end
+
+-- Main ScreenGui Setup
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ArsenalDeltaFastReload"
+ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- ================= KEY SYSTEM LOGIN FRAME =================
+local KeyFrame = Instance.new("Frame")
+KeyFrame.Parent = ScreenGui
+KeyFrame.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+KeyFrame.Position = UDim2.new(0.5, -175, 0.5, -100)
+KeyFrame.Size = UDim2.new(0, 350, 0, 200)
+KeyFrame.Active = true
+KeyFrame.Draggable = true
+KeyFrame.BorderSizePixel = 0
+KeyFrame.ClipsDescendants = true
+
+local KeyCorner = Instance.new("UICorner")
+KeyCorner.CornerRadius = UDim.new(0, 12)
+KeyCorner.Parent = KeyFrame
+
+local KeyStroke = Instance.new("UIStroke")
+KeyStroke.Parent = KeyFrame
+KeyStroke.Color = Color3.fromRGB(255, 70, 70)
+KeyStroke.Thickness = 1.5
+
+-- Key System Header
+local KeyHeader = Instance.new("Frame")
+KeyHeader.Parent = KeyFrame
+KeyHeader.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+KeyHeader.Size = UDim2.new(1, 0, 0, 40)
+KeyHeader.BorderSizePixel = 0
+local KeyHeaderCorner = Instance.new("UICorner")
+KeyHeaderCorner.CornerRadius = UDim.new(0, 12)
+KeyHeaderCorner.Parent = KeyHeader
+
+local KeyTitle = Instance.new("TextLabel")
+KeyTitle.Parent = KeyHeader
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.Position = UDim2.new(0.05, 0, 0, 0)
+KeyTitle.Size = UDim2.new(0.9, 0, 1, 0)
+KeyTitle.Text = "🔐 ARSENAL ACCESS VERIFICATION"
+KeyTitle.TextColor3 = Color3.fromRGB(255, 70, 70)
+KeyTitle.TextSize = 13
+KeyTitle.Font = Enum.Font.GothamBold
+KeyTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Subtitle Instructions
+local Instruction = Instance.new("TextLabel")
+Instruction.Parent = KeyFrame
+Instruction.BackgroundTransparency = 1
+Instruction.Position = UDim2.new(0.05, 0, 0, 50)
+Instruction.Size = UDim2.new(0.9, 0, 0, 30)
+Instruction.Text = "Enter key to unlock Arsenal tactical controls."
+Instruction.TextColor3 = Color3.fromRGB(180, 180, 190)
+Instruction.TextSize = 12
+Instruction.Font = Enum.Font.GothamMedium
+Instruction.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Textbox for Key Input
+local KeyBox = Instance.new("TextBox")
+KeyBox.Parent = KeyFrame
+KeyBox.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+KeyBox.Position = UDim2.new(0.05, 0, 0, 90)
+KeyBox.Size = UDim2.new(0.9, 0, 0, 40)
+KeyBox.PlaceholderText = "Enter Key Here..."
+KeyBox.Text = ""
+KeyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyBox.PlaceholderColor3 = Color3.fromRGB(100, 100, 110)
+KeyBox.TextSize = 13
+KeyBox.Font = Enum.Font.GothamMedium
+local BoxCorner = Instance.new("UICorner")
+BoxCorner.CornerRadius = UDim.new(0, 8)
+BoxCorner.Parent = KeyBox
+
+-- Submit Key Button
+local SubmitBtn = Instance.new("TextButton")
+SubmitBtn.Parent = KeyFrame
+SubmitBtn.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+SubmitBtn.Position = UDim2.new(0.05, 0, 0, 145)
+SubmitBtn.Size = UDim2.new(0.9, 0, 0, 38)
+SubmitBtn.Text = "UNLOCK HUB"
+SubmitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SubmitBtn.TextSize = 13
+SubmitBtn.Font = Enum.Font.GothamBold
+local SubCorner = Instance.new("UICorner")
+SubCorner.CornerRadius = UDim.new(0, 8)
+SubCorner.Parent = SubmitBtn
+
+-- ================= FLOATING EXECUTOR TOGGLE BUTTON =================
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Parent = ScreenGui
+ToggleButton.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+ToggleButton.Position = UDim2.new(0.02, 0, 0.15, 0)
+ToggleButton.Size = UDim2.new(0, 48, 0, 48)
+ToggleButton.Text = "Δ"
+ToggleButton.TextColor3 = Color3.fromRGB(255, 70, 70)
+ToggleButton.TextSize = 22
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.Active = true
+ToggleButton.Draggable = true
+ToggleButton.BorderSizePixel = 0
+ToggleButton.Visible = false
+
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(0, 12)
+ToggleCorner.Parent = ToggleButton
+
+local ToggleStroke = Instance.new("UIStroke")
+ToggleStroke.Parent = ToggleButton
+ToggleStroke.Color = Color3.fromRGB(255, 70, 70)
+ToggleStroke.Thickness = 2
+
+-- ================= MAIN WINDOW FRAME =================
+local MainFrame = Instance.new("Frame")
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+MainFrame.Position = UDim2.new(0.5, -225, 0.5, -215)
+MainFrame.Size = UDim2.new(0, 450, 0, 430)
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false 
+MainFrame.ClipsDescendants = true
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Parent = MainFrame
+UIStroke.Color = Color3.fromRGB(255, 70, 70)
+UIStroke.Thickness = 1.5
+
+-- Title Header
+local Header = Instance.new("Frame")
+Header.Parent = MainFrame
+Header.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+Header.Size = UDim2.new(1, 0, 0, 45)
+Header.BorderSizePixel = 0
+local HeaderCorner = Instance.new("UICorner")
+HeaderCorner.CornerRadius = UDim.new(0, 12)
+HeaderCorner.Parent = Header
+
+local Title = Instance.new("TextLabel")
+Title.Parent = Header
+Title.BackgroundTransparency = 1
+Title.Position = UDim2.new(0.04, 0, 0, 0)
+Title.Size = UDim2.new(0.8, 0, 1, 0)
+Title.Text = "⚡ ARSENAL TACTICAL HUB"
+Title.TextColor3 = Color3.fromRGB(255, 70, 70)
+Title.TextSize = 15
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Close Button
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Parent = Header
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+CloseBtn.Position = UDim2.new(0.9, 0, 0.2, 0)
+CloseBtn.Size = UDim2.new(0, 26, 0, 26)
+CloseBtn.Text = "_"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 12
+CloseBtn.Font = Enum.Font.GothamBold
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(1, 0)
+CloseCorner.Parent = CloseBtn
+
+-- Scrolling Page Frame
+local Page = Instance.new("ScrollingFrame")
+Page.Parent = MainFrame
+Page.BackgroundTransparency = 1
+Page.Position = UDim2.new(0, 0, 0, 55)
+Page.Size = UDim2.new(1, 0, 1, -55)
+Page.CanvasSize = UDim2.new(0, 0, 2.7, 0)
+Page.ScrollBarThickness = 4
+
+-- Helper function to create toggles
+local function createToggle(parent, labelText, yPos, callback)
+    local btn = Instance.new("TextButton")
+    btn.Parent = parent
+    btn.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    btn.Position = UDim2.new(0.05, 0, 0, yPos)
+    btn.Size = UDim2.new(0.9, 0, 0, 38)
+    btn.Text = labelText .. ": OFF"
+    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    btn.TextSize = 13
+    btn.Font = Enum.Font.GothamMedium
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 8)
+    c.Parent = btn
+    
+    local state = false
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        if state then
+            btn.Text = labelText .. ": ON"
+            btn.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        else
+            btn.Text = labelText .. ": OFF"
+            btn.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+            btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+        end
+        callback(state)
+    end)
+    return btn
+end
+
+-- Helper function for selectors
+local function createSelector(parent, labelText, options, yPos, callback)
+    local idx = 1
+    local btn = Instance.new("TextButton")
+    btn.Parent = parent
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
+    btn.Position = UDim2.new(0.05, 0, 0, yPos)
+    btn.Size = UDim2.new(0.9, 0, 0, 38)
+    btn.Text = labelText .. ": " .. options[idx]
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 13
+    btn.Font = Enum.Font.GothamMedium
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 8)
+    c.Parent = btn
+    
+    btn.MouseButton1Click:Connect(function()
+        idx = idx + 1
+        if idx > #options then idx = 1 end
+        btn.Text = labelText .. ": " .. options[idx]
+        callback(options[idx])
+    end)
+    return btn
+end
+
+-- ================= MENU CONFIGURATION BUILD =================
+
+local currentY = 10
+local spacing = 46
+
+_G.TeamCheck = true
+createToggle(Page, "Team Check (Enemies Only)", currentY, function(enabled)
+    _G.TeamCheck = enabled
+end)
+currentY = currentY + spacing
+
+_G.AimbotEnabled = false
+createToggle(Page, "Arsenal Aimbot", currentY, function(enabled)
+    _G.AimbotEnabled = enabled
+end)
+currentY = currentY + spacing
+
+_G.AimbotPart = "Head"
+createSelector(Page, "Aimbot Target Part", {"Head", "HumanoidRootPart"}, currentY, function(selectedOption)
+    _G.AimbotPart = selectedOption
+end)
+currentY = currentY + spacing
+
+_G.TriggerbotEnabled = false
+createToggle(Page, "Triggerbot (Auto-Shoot Gun)", currentY, function(enabled)
+    _G.TriggerbotEnabled = enabled
+end)
+currentY = currentY + spacing
+
+_G.BehindTPEnabled = false
+createToggle(Page, "TP Behind Enemy + On-Kill Switch", currentY, function(enabled)
+    _G.BehindTPEnabled = enabled
+end)
+currentY = currentY + spacing
+
+_G.InfiniteAmmo = false
+createToggle(Page, "Infinite Ammo [Gun Mod]", currentY, function(enabled)
+    _G.InfiniteAmmo = enabled
+end)
+currentY = currentY + spacing
+
+_G.NoRecoil = false
+createToggle(Page, "No Recoil [Gun Mod]", currentY, function(enabled)
+    _G.NoRecoil = enabled
+end)
+currentY = currentY + spacing
+
+_G.FastFireRate = false
+createToggle(Page, "Max Fire Rate [Gun Mod]", currentY, function(enabled)
+    _G.FastFireRate = enabled
+end)
+currentY = currentY + spacing
+
+_G.FastReload = false
+createToggle(Page, "Fast Reloading [Gun Mod]", currentY, function(enabled)
+    _G.FastReload = enabled
+end)
+currentY = currentY + spacing
+
+createToggle(Page, "Arsenal ESP Highlights", currentY, function(enabled)
+    if enabled then
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character and not p.Character:FindFirstChild("ArsenalHighlight") then
+                local hl = Instance.new("Highlight")
+                hl.Name = "ArsenalHighlight"
+                hl.FillColor = Color3.fromRGB(255, 50, 50)
+                hl.Parent = p.Character
+            end
+        end
+    else
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p.Character and p.Character:FindFirstChild("ArsenalHighlight") then
+                p.Character.ArsenalHighlight:Destroy()
+            end
+        end
+    end
+end)
+
+-- ================= KEY VERIFICATION LOGIC =================
+SubmitBtn.MouseButton1Click:Connect(function()
+    if KeyBox.Text == "romanlike2" then
+        KeyFrame:TweenPosition(UDim2.new(0.5, -175, 1.5, 0), Enum.EasingDirection.In, Enum.EasingStyle.Quad, 0.3, true, function()
+            KeyFrame:Destroy()
+            ToggleButton.Visible = true
+            
+            MainFrame.Visible = true
+            MainFrame.Size = UDim2.new(0, 0, 0, 0)
+            MainFrame.Position = ToggleButton.Position
+            TweenService:Create(MainFrame, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                Size = UDim2.new(0, 450, 0, 430),
+                Position = UDim2.new(0.5, -225, 0.5, -215)
+            }):Play()
+            isOpen = true
+        end)
+    else
+        KeyBox.Text = ""
+        KeyBox.PlaceholderText = "Invalid Key! Try Again."
+        KeyBox.PlaceholderColor3 = Color3.fromRGB(255, 60, 60)
+        task.wait(1.5)
+        KeyBox.PlaceholderText = "Enter Key Here..."
+        KeyBox.PlaceholderColor3 = Color3.fromRGB(100, 100, 110)
+    end
+end)
+
+-- ================= OPEN / CLOSE ANIMATION LOGIC =================
+local isOpen = false
+
+local function toggleUI()
+    isOpen = not isOpen
+    if isOpen then
+        MainFrame.Visible = true
+        MainFrame.Size = UDim2.new(0, 0, 0, 0)
+        MainFrame.Position = ToggleButton.Position
+        
+        TweenService:Create(MainFrame, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Size = UDim2.new(0, 450, 0, 430),
+            Position = UDim2.new(0.5, -225, 0.5, -215)
+        }):Play()
+    else
+        local tw = TweenService:Create(MainFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+            Size = UDim2.new(0, 0, 0, 0),
+            Position = ToggleButton.Position
+        })
+        tw:Play()
+        tw.Completed:Connect(function()
+            if not isOpen then
+                MainFrame.Visible = false
+            end
+        end)
+    end
+end
+
+ToggleButton.MouseButton1Click:Connect(toggleUI)
+CloseBtn.MouseButton1Click:Connect(toggleUI)
+
+-- ================= ARSENAL SCRIPT ENGINE & LOGIC =================
+
+local function isEnemy(player)
+    if player == LocalPlayer then return false end
+    if not _G.TeamCheck then return true end
+    
+    if player.Team and LocalPlayer.Team then
+        return player.Team ~= LocalPlayer.Team
+    end
+    if player.TeamColor and LocalPlayer.TeamColor then
+        return player.TeamColor ~= LocalPlayer.TeamColor
+    end
+    return true
+end
+
+local activeLockedTargetPlayer = nil
+local deathConnection = nil
+
+local function getNewRandomEnemy()
+    local availableEnemies = {}
+    for _, p in ipairs(Players:GetPlayers()) do
+        if isEnemy(p) and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+            local hum = p.Character:FindFirstChildOfClass("Humanoid")
+            if hum and hum.Health > 0 then
+                table.insert(availableEnemies, p)
+            end
+        end
+    end
+    
+    if #availableEnemies > 0 then
+        return availableEnemies[math.random(1, #availableEnemies)]
+    end
+    return nil
+end
+
+local function watchTargetDeath(targetPlayer)
+    if deathConnection then
+        deathConnection:Disconnect()
+        deathConnection = nil
+    end
+    
+    if targetPlayer and targetPlayer.Character then
+        local hum = targetPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if hum then
+            deathConnection = hum.Died:Connect(function()
+                activeLockedTargetPlayer = getNewRandomEnemy()
+                watchTargetDeath(activeLockedTargetPlayer)
+            end)
+        end
+    end
+end
+
+local function getValidTargetPart()
+    local targetPart = nil
+    
+    if _G.BehindTPEnabled and activeLockedTargetPlayer and activeLockedTargetPlayer.Character then
+        local targetChar = activeLockedTargetPlayer.Character
+        local hum = targetChar:FindFirstChildOfClass("Humanoid")
+        if hum and hum.Health > 0 and targetChar:FindFirstChild(_G.AimbotPart) then
+            return targetChar[_G.AimbotPart]
+        end
+    end
+    
+    local shortestDist = math.huge
+    for _, p in ipairs(Players:GetPlayers()) do
+        if isEnemy(p) and p.Character and p.Character:FindFirstChild(_G.AimbotPart) then
+            local hum = p.Character:FindFirstChildOfClass("Humanoid")
+            if hum and hum.Health > 0 then
+                local part = p.Character[_G.AimbotPart]
+                local pos, onScreen = Camera:WorldToViewportPoint(part.Position)
+                if onScreen then
+                    local dist = (Vector2.new(pos.X, pos.Y) - Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)).Magnitude
+                    if dist < shortestDist then
+                        shortestDist = dist
+                        targetPart = part
+                    end
+                end
+            end
+        end
+    end
+    return targetPart
+end
+
+-- Aimbot Loop
+RunService.RenderStepped:Connect(function()
+    if _G.AimbotEnabled or _G.BehindTPEnabled then
+        local target = getValidTargetPart()
+        if target then
+            Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Position)
+        end
+    end
+end)
+
+-- Arsenal Triggerbot Loop
+RunService.Heartbeat:Connect(function()
+    if not _G.TriggerbotEnabled then return end
+    
+    local mouseTarget = LocalPlayer:GetMouse().Target
+    if mouseTarget and mouseTarget.Parent then
+        local enemyChar = mouseTarget.Parent
+        local enemyPlayer = Players:GetPlayerFromCharacter(enemyChar)
+        
+        if not enemyPlayer and enemyChar.Parent then
+            enemyPlayer = Players:GetPlayerFromCharacter(enemyChar.Parent)
+        end
+        
+        if enemyPlayer and isEnemy(enemyPlayer) then
+            local char = LocalPlayer.Character
+            if char then
+                local tool = char:FindFirstChildOfClass("Tool")
+                if tool then
+                    pcall(function()
+                        tool:Activate()
+                    end)
+                end
+            end
+        end
+    end
+end)
+
+-- Gun Mods Loop (Includes Infinite Ammo, No Recoil, Max Fire Rate, and Fast Reload)
+RunService.Stepped:Connect(function()
+    local char = LocalPlayer.Character
+    if not char then return end
+    
+    local weapon = char:FindFirstChildOfClass("Tool")
+    if weapon then
+        for _, v in ipairs(weapon:GetDescendants()) do
+            if v:IsA("NumberValue") or v:IsA("IntValue") then
+                pcall(function()
+                    if _G.InfiniteAmmo and (v.Name == "Ammo" or v.Name == "StoredAmmo" or v.Name == "ClipSize") then
+                        v.Value = 999
+                    end
+                    if _G.NoRecoil and (v.Name:lower():find("recoil") or v.Name:lower():find("spread") or v.Name:lower():find("kick")) then
+                        v.Value = 0
+                    end
+                    if _G.FastFireRate and (v.Name:lower():find("firerate") or v.Name:lower():find("cooldown") or v.Name:lower():find("rpm")) then
+                        v.Value = 0.01
+                    end
+                    if _G.FastReload and (v.Name:lower():find("reload") or v.Name:lower():find("reloadtime")) then
+                        v.Value = 0.01
+                    end
+                end)
+            end
+        end
+    end
+end)
+
+-- Unlimited Radius Float & On-Kill Switch Loop
+RunService.Heartbeat:Connect(function()
+    local myChar = LocalPlayer.Character
+    if not myChar or not myChar:FindFirstChild("HumanoidRootPart") then return end
+    local rootPart = myChar.HumanoidRootPart
+    local humanoid = myChar:FindFirstChildOfClass("Humanoid")
+    
+    if _G.BehindTPEnabled then
+        if not myChar:FindFirstChild("ArsenalInstantFloat") then
+            local bv = Instance.new("BodyVelocity")
+            bv.Name = "ArsenalInstantFloat"
+            bv.MaxForce = Vector3.new(400000, 400000, 400000)
+            bv.Velocity = Vector3.new(0, 0, 0)
+            bv.Parent = rootPart
+        end
+        
+        if humanoid then
+            humanoid.PlatformStand = true
+        end
+        
+        local targetAlive = false
+        if activeLockedTargetPlayer and activeLockedTargetPlayer.Character then
+            local hum = activeLockedTargetPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if hum and hum.Health > 0 and activeLockedTargetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                targetAlive = true
+            end
+        end
+        
+        if not targetAlive then
+            activeLockedTargetPlayer = getNewRandomEnemy()
+            watchTargetDeath(activeLockedTargetPlayer)
+        end
+        
+        if activeLockedTargetPlayer and activeLockedTargetPlayer.Character and activeLockedTargetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            local enemyRoot = activeLockedTargetPlayer.Character.HumanoidRootPart
+            rootPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            rootPart.CFrame = enemyRoot.CFrame * CFrame.new(0, 0, 2.5)
+        end
+    else
+        activeLockedTargetPlayer = nil
+        if deathConnection then
+            deathConnection:Disconnect()
+            deathConnection = nil
+        end
+        if myChar:FindFirstChild("ArsenalInstantFloat") then
+            myChar.ArsenalInstantFloat:Destroy()
+        end
+        if humanoid then
+            humanoid.PlatformStand = false
+        end
+    end
+end)
